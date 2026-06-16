@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이유식 플래너 🥣</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Gowun+Dodum&display=swap');
+
+  :root {
+    --cream: #FFF8F0;
+    --peach: #FFD9B7;
+    --coral: #FF8C61;
+    --coral-dark: #E06B42;
+    --sage: #A8C5A0;
+    --sage-dark: #7BA876;
+    --sky: #B8D8F0;
+    --sky-dark: #6AAED4;
+    --lavender: #D4C5F0;
+    --lavender-dark: #9B85D4;
+    --text-dark: #2D2416;
+    --text-mid: #5C4A35;
+    --text-light: #9C8870;
+    --bg: #FFF8F0;
+    --card: #FFFFFF;
+    --border: #F0E0CC;
+    --shadow: 0 2px 12px rgba(180, 120, 60, 0.10);
+    --shadow-hover: 0 6px 24px rgba(180, 120, 60, 0.18);
+    --radius: 20px;
+    --radius-sm: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text-dark);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #FF8C61 0%, #FFB085 50%, #FFD9B7 100%);
+    padding: 28px 24px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: 20%;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.10);
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; }
+  .header-title { font-family: 'Gowun Dodum', sans-serif; font-size: 26px; color: #fff; font-weight: 400; }
+  .header-subtitle { font-size: 13px; color: rgba(255,255,255,0.85); margin-top: 4px; }
+  .header-day-badge {
+    background: rgba(255,255,255,0.25);
+    border: 1.5px solid rgba(255,255,255,0.5);
+    border-radius: 30px;
+    padding: 6px 16px;
+    font-size: 13px;
+    color: #fff;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .header-day-badge:hover { background: rgba(255,255,255,0.35); }
+  .header-progress { margin-top: 18px; position: relative; }
+  .progress-label { font-size: 12px; color: rgba(255,255,255,0.85); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .progress-bar-bg { background: rgba(255,255,255,0.3); border-radius: 10px; height: 8px; }
+  .progress-bar-fill { height: 8px; border-radius: 10px; background: #fff; transition: width 0.8s ease; }
+
+  /* PHASE BADGE */
+  .phase-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .phase-chip {
+    padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    border: 1.5px solid rgba(255,255,255,0.4);
+    color: rgba(255,255,255,0.7);
+    background: transparent;
+    cursor: default;
+    transition: all 0.2s;
+  }
+  .phase-chip.active {
+    background: rgba(255,255,255,0.9);
+    color: var(--coral-dark);
+    border-color: transparent;
+  }
+  .phase-chip.done {
+    background: rgba(255,255,255,0.25);
+    color: rgba(255,255,255,0.9);
+    border-color: rgba(255,255,255,0.5);
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex; gap: 0; background: var(--card);
+    border-bottom: 1.5px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .nav-tab {
+    flex: 1; padding: 14px 4px; font-size: 12px; font-weight: 500;
+    text-align: center; cursor: pointer; color: var(--text-light);
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .nav-tab .tab-icon { font-size: 18px; }
+  .nav-tab.active { color: var(--coral); border-bottom-color: var(--coral); }
+  .nav-tab:hover:not(.active) { color: var(--text-mid); background: var(--cream); }
+
+  /* MAIN CONTENT */
+  .content { padding: 20px 16px 100px; max-width: 640px; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* SECTION TITLE */
+  .section-title { font-size: 16px; font-weight: 700; color: var(--text-dark); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .section-title .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); }
+
+  /* CARD */
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    padding: 18px; margin-bottom: 14px;
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .card-title { font-size: 14px; font-weight: 700; color: var(--text-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+
+  /* TODAY CARD */
+  .today-card {
+    background: linear-gradient(135deg, #FFF0E6 0%, #FFE8D4 100%);
+    border: 1.5px solid var(--peach);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .today-date { font-size: 12px; color: var(--text-light); margin-bottom: 4px; }
+  .today-day { font-size: 22px; font-weight: 700; color: var(--coral-dark); margin-bottom: 12px; }
+  .today-meal-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .today-meal {
+    background: white; border-radius: var(--radius-sm);
+    padding: 12px 8px; text-align: center;
+    border: 1.5px solid var(--border);
+  }
+  .today-meal .meal-time { font-size: 10px; color: var(--text-light); margin-bottom: 4px; }
+  .today-meal .meal-name { font-size: 12px; font-weight: 600; color: var(--text-dark); }
+  .today-meal .meal-check { margin-top: 8px; font-size: 18px; cursor: pointer; }
+
+  /* ALLERGY GRID */
+  .allergy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .allergy-item {
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .allergy-item:hover { border-color: var(--coral); box-shadow: var(--shadow-hover); }
+  .allergy-item .food-emoji { font-size: 24px; margin-bottom: 4px; }
+  .allergy-item .food-name { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+  .allergy-item .food-cat { font-size: 10px; color: var(--text-light); }
+  .allergy-item .status-badge {
+    position: absolute; top: 8px; right: 8px;
+    font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600;
+  }
+  .allergy-item.pending .status-badge { background: #FFF3CD; color: #856404; }
+  .allergy-item.tested-safe .status-badge { background: #D1FAE5; color: #065F46; }
+  .allergy-item.tested-safe { border-color: var(--sage); background: #F0FAF0; }
+  .allergy-item.tested-reaction .status-badge { background: #FEE2E2; color: #991B1B; }
+  .allergy-item.tested-reaction { border-color: #FCA5A5; background: #FFF5F5; }
+  .allergy-item .test-date { font-size: 10px; color: var(--text-light); margin-top: 4px; }
+
+  /* MEAL SCHEDULE TABLE */
+  .week-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .week-nav button {
+    background: white; border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 8px 14px; font-size: 13px; cursor: pointer;
+    color: var(--text-mid); transition: all 0.2s;
+  }
+  .week-nav button:hover { border-color: var(--coral); color: var(--coral); }
+  .week-label { font-size: 14px; font-weight: 700; color: var(--text-dark); }
+
+  .schedule-table { width: 100%; border-collapse: collapse; }
+  .schedule-table th {
+    background: #FFF3E8; font-size: 11px; color: var(--text-light);
+    padding: 10px 8px; text-align: center; border-bottom: 2px solid var(--peach);
+    font-weight: 600;
+  }
+  .schedule-table th.today-col { background: var(--peach); color: var(--coral-dark); }
+  .schedule-table td { padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--border); font-size: 12px; vertical-align: top; }
+  .schedule-table tr:hover td { background: var(--cream); }
+  .schedule-table .row-label { font-weight: 600; color: var(--text-mid); font-size: 11px; text-align: left; padding-left: 10px; }
+  .meal-cell { cursor: pointer; }
+  .meal-cell .meal-tag {
+    display: inline-block; padding: 3px 8px; border-radius: 8px;
+    font-size: 11px; font-weight: 500; margin: 1px; line-height: 1.4;
+  }
+  .meal-tag.intro { background: var(--lavender); color: var(--lavender-dark); }
+  .meal-tag.grain { background: #FFF3CD; color: #856404; }
+  .meal-tag.veg { background: #D1FAE5; color: #065F46; }
+  .meal-tag.protein { background: #FEE2E2; color: #991B1B; }
+  .meal-tag.fruit { background: #E0F2FE; color: #0369A1; }
+
+  /* GROWTH / DIARY */
+  .diary-input-area { background: white; border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 14px; }
+  .diary-input-area textarea { width: 100%; border: none; outline: none; resize: none; font-family: 'Noto Sans KR', sans-serif; font-size: 13px; color: var(--text-dark); background: transparent; min-height: 80px; }
+  .diary-input-area .diary-meta { font-size: 11px; color: var(--text-light); border-top: 1px solid var(--border); padding-top: 10px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .diary-save-btn { background: var(--coral); color: white; border: none; border-radius: 8px; padding: 7px 18px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  .diary-save-btn:hover { background: var(--coral-dark); }
+  .diary-entries { margin-top: 14px; }
+  .diary-entry { border-left: 3px solid var(--peach); padding: 10px 14px; margin-bottom: 10px; background: white; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .diary-entry .entry-date { font-size: 11px; color: var(--text-light); margin-bottom: 4px; }
+  .diary-entry .entry-text { font-size: 13px; color: var(--text-dark); line-height: 1.6; }
+  .diary-entry .entry-day { font-size: 11px; color: var(--coral); font-weight: 600; }
+
+  /* STATS MINI */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat-card { background: white; border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 14px 10px; text-align: center; }
+  .stat-num { font-size: 22px; font-weight: 700; color: var(--coral); }
+  .stat-label { font-size: 10px; color: var(--text-light); margin-top: 2px; }
+
+  /* ALERT BANNER */
+  .alert-banner {
+    background: linear-gradient(135deg, #FFF3CD, #FFE8A0);
+    border: 1.5px solid #FFD460;
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    margin-bottom: 14px;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .alert-banner .alert-icon { font-size: 20px; flex-shrink: 0; }
+  .alert-banner .alert-text { font-size: 13px; color: #5C4400; line-height: 1.5; }
+  .alert-banner .alert-title { font-weight: 700; font-size: 13px; color: #5C4400; margin-bottom: 2px; }
+
+  /* PHASE INFO */
+  .phase-info-cards { display: flex; flex-direction: column; gap: 12px; }
+  .phase-info-card {
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+  }
+  .phase-info-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 18px; cursor: pointer;
+  }
+  .phase-info-header .phase-title { font-size: 15px; font-weight: 700; }
+  .phase-info-header .phase-range { font-size: 12px; color: var(--text-light); }
+  .phase-info-body { display: none; padding: 0 18px 18px; background: white; }
+  .phase-info-body.open { display: block; }
+  .phase-info-card.early .phase-info-header { background: linear-gradient(135deg, #FFF0E6, #FFE4CC); }
+  .phase-info-card.mid .phase-info-header { background: linear-gradient(135deg, #F0FAF0, #E0F5E0); }
+  .phase-info-card.late .phase-info-header { background: linear-gradient(135deg, #F0F4FF, #E4EAFF); }
+  .phase-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .phase-detail { background: var(--cream); border-radius: var(--radius-sm); padding: 10px 12px; }
+  .phase-detail .pd-label { font-size: 10px; color: var(--text-light); margin-bottom: 4px; }
+  .phase-detail .pd-value { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+  .food-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .food-tag { padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: 500; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    z-index: 1000; display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white; border-radius: 24px 24px 0 0;
+    width: 100%; max-width: 640px; padding: 24px;
+    max-height: 90vh; overflow-y: auto;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 18px; }
+  .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 18px; }
+  .modal-close { float: right; font-size: 22px; cursor: pointer; color: var(--text-light); line-height: 1; }
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--text-mid); margin-bottom: 6px; display: block; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: 12px 14px; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px; color: var(--text-dark); background: white;
+    outline: none; transition: border 0.2s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--coral); }
+  .form-textarea { resize: none; min-height: 80px; }
+  .btn-primary {
+    width: 100%; padding: 14px; background: var(--coral);
+    color: white; border: none; border-radius: var(--radius-sm);
+    font-family: 'Noto Sans KR', sans-serif; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .btn-primary:hover { background: var(--coral-dark); }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-secondary {
+    flex: 1; padding: 12px; background: white; color: var(--coral);
+    border: 1.5px solid var(--coral); border-radius: var(--radius-sm);
+    font-family: 'Noto Sans KR', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .reaction-btns { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .reaction-btn {
+    padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    border: 1.5px solid var(--border); cursor: pointer; transition: all 0.2s;
+    background: white; color: var(--text-dark);
+  }
+  .reaction-btn.selected-safe { background: #D1FAE5; border-color: var(--sage); color: #065F46; }
+  .reaction-btn.selected-reaction { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }
+
+  /* CHECKLIST */
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: white; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px 14px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .check-item:hover { border-color: var(--coral); }
+  .check-item.checked { background: #F0FAF0; border-color: var(--sage); }
+  .check-box { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+  .check-item.checked .check-box { background: var(--sage); border-color: var(--sage); color: white; }
+  .check-text { font-size: 13px; color: var(--text-dark); line-height: 1.4; }
+  .check-item.checked .check-text { text-decoration: line-through; color: var(--text-light); }
+  .check-sub { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+  /* FLOATING ACTION */
+  .fab {
+    position: fixed; bottom: 80px; right: 20px;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--coral); color: white;
+    font-size: 22px; border: none; cursor: pointer;
+    box-shadow: 0 4px 16px rgba(255, 140, 97, 0.4);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; z-index: 50;
+  }
+  .fab:hover { background: var(--coral-dark); transform: scale(1.08); }
+
+  /* SETTINGS */
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0; border-bottom: 1px solid var(--border);
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-label { font-size: 14px; color: var(--text-dark); }
+  .setting-sub { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+  .setting-value { font-size: 14px; font-weight: 600; color: var(--coral); }
+
+  /* INTRO OVERLAY */
+  .intro-overlay {
+    position: fixed; inset: 0; background: var(--coral);
+    z-index: 2000; display: flex; align-items: center; justify-content: center;
+    flex-direction: column; padding: 40px 28px;
+    transition: opacity 0.5s; text-align: center;
+  }
+  .intro-overlay.hidden { opacity: 0; pointer-events: none; }
+  .intro-emoji { font-size: 70px; margin-bottom: 20px; }
+  .intro-title { font-family: 'Gowun Dodum', sans-serif; font-size: 28px; color: white; margin-bottom: 10px; }
+  .intro-sub { font-size: 15px; color: rgba(255,255,255,0.85); line-height: 1.6; margin-bottom: 30px; }
+  .intro-form { background: rgba(255,255,255,0.15); border-radius: 20px; padding: 24px; width: 100%; max-width: 360px; }
+  .intro-input {
+    width: 100%; padding: 12px 16px; border: 2px solid rgba(255,255,255,0.5);
+    border-radius: 12px; background: rgba(255,255,255,0.2); color: white;
+    font-family: 'Noto Sans KR', sans-serif; font-size: 14px; outline: none; margin-bottom: 10px;
+  }
+  .intro-input::placeholder { color: rgba(255,255,255,0.6); }
+  .intro-input:focus { border-color: white; background: rgba(255,255,255,0.25); }
+  .intro-start-btn {
+    width: 100%; padding: 14px; background: white; color: var(--coral-dark);
+    border: none; border-radius: 12px; font-size: 15px; font-weight: 700;
+    font-family: 'Noto Sans KR', sans-serif; cursor: pointer; margin-top: 6px;
+    transition: all 0.2s;
+  }
+  .intro-start-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+  .intro-field-label { font-size: 12px; color: rgba(255,255,255,0.8); text-align: left; margin-bottom: 4px; margin-top: 10px; }
+  .intro-row { display: flex; gap: 8px; }
+  .intro-row .intro-input { margin-bottom: 0; }
+
+  /* SCROLL */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--peach); border-radius: 2px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 380px) {
+    .today-meal-grid { grid-template-columns: 1fr 1fr 1fr; }
+    .allergy-grid { grid-template-columns: 1fr 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- INTRO OVERLAY -->
+<div class="intro-overlay" id="introOverlay">
+  <div class="intro-emoji">🥣</div>
+  <div class="intro-title">우리 아기 이유식 플래너</div>
+  <div class="intro-sub">맞춤형 식단표와 알러지 체크,<br>이유식 여정을 함께해요 🌱</div>
+  <div class="intro-form">
+    <div class="intro-field-label">아기 이름 (선택)</div>
+    <input class="intro-input" id="introBabyName" placeholder="예: 하준이">
+    <div class="intro-field-label">현재 아기 일령</div>
+    <input class="intro-input" id="introDayNum" type="number" placeholder="예: 146" value="146">
+    <div class="intro-field-label">이유식 시작 예정 일령</div>
+    <input class="intro-input" id="introStartDay" type="number" placeholder="예: 176" value="176">
+    <button class="intro-start-btn" onclick="initApp()">시작하기 🚀</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header" id="mainHeader">
+  <div class="header-top">
+    <div>
+      <div class="header-title" id="headerTitle">🥣 이유식 플래너</div>
+      <div class="header-subtitle" id="headerSubtitle">식단표 · 알러지 체크 · 육아일기</div>
+    </div>
+    <div class="header-day-badge" onclick="openDayModal()">
+      <span id="currentDayBadge">D-day</span>
+    </div>
+  </div>
+  <div class="header-progress">
+    <div class="progress-label">
+      <span id="progressLabel">이유식 진행률</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+  <div class="phase-row">
+    <div class="phase-chip" id="chip0">초기 (176~225일)</div>
+    <div class="phase-chip" id="chip1">중기 (226~285일)</div>
+    <div class="phase-chip" id="chip2">후기 (286~365일)</div>
+  </div>
+</div>
+
+<!-- NAV TABS -->
+<div class="nav-tabs">
+  <div class="nav-tab active" onclick="switchTab(0)" id="tab0"><span class="tab-icon">🏠</span>오늘</div>
+  <div class="nav-tab" onclick="switchTab(1)" id="tab1"><span class="tab-icon">📅</span>식단표</div>
+  <div class="nav-tab" onclick="switchTab(2)" id="tab2"><span class="tab-icon">🔬</span>알러지</div>
+  <div class="nav-tab" onclick="switchTab(3)" id="tab3"><span class="tab-icon">📖</span>일기</div>
+  <div class="nav-tab" onclick="switchTab(4)" id="tab4"><span class="tab-icon">ℹ️</span>가이드</div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- TAB 0: 오늘 -->
+  <div class="tab-panel active" id="panel0">
+    <div id="alertBanner"></div>
+
+    <div class="today-card" id="todayCard">
+      <div class="today-date" id="todayDateLabel">오늘</div>
+      <div class="today-day" id="todayDayLabel">생후 n일째</div>
+      <div id="preStartMsg" style="font-size:13px; color:#5C4A35; line-height:1.6;"></div>
+      <div class="today-meal-grid" id="todayMealGrid" style="display:none"></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" id="statD">0</div><div class="stat-label">이유식 시작까지</div></div>
+      <div class="stat-card"><div class="stat-num" id="statAllergy">0</div><div class="stat-label">알러지 체크 완료</div></div>
+      <div class="stat-card"><div class="stat-num" id="statDiary">0</div><div class="stat-label">기록한 일기</div></div>
+    </div>
+
+    <!-- 오늘의 체크리스트 -->
+    <div class="section-title"><div class="dot"></div> 오늘의 이유식 체크리스트</div>
+    <div class="checklist" id="dailyChecklist"></div>
+  </div>
+
+  <!-- TAB 1: 식단표 -->
+  <div class="tab-panel" id="panel1">
+    <div class="week-nav">
+      <button onclick="changeWeek(-1)">◀ 이전</button>
+      <div class="week-label" id="weekLabel">주차 선택</div>
+      <button onclick="changeWeek(1)">다음 ▶</button>
+    </div>
+    <div class="card" style="overflow-x:auto;">
+      <table class="schedule-table" id="scheduleTable">
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-title">💡 이번 주 도입 식재료</div>
+      <div class="food-list" id="weekIngredients"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 알러지 체크 -->
+  <div class="tab-panel" id="panel2">
+    <div class="section-title"><div class="dot"></div> 주요 알러지 식품 테스트 현황</div>
+    <div class="card" style="padding:12px 14px; margin-bottom:10px;">
+      <div style="display:flex; gap:14px; font-size:12px; flex-wrap:wrap;">
+        <span>⬜ 미테스트 <span id="pendingCount" style="font-weight:700; color:var(--coral)">0</span></span>
+        <span>✅ 이상없음 <span id="safeCount" style="font-weight:700; color:var(--sage-dark)">0</span></span>
+        <span>⚠️ 반응있음 <span id="reactionCount" style="font-weight:700; color:#DC2626">0</span></span>
+      </div>
+    </div>
+    <div class="allergy-grid" id="allergyGrid"></div>
+
+    <div class="section-title" style="margin-top:18px"><div class="dot"></div> 알러지 테스트 방법</div>
+    <div class="card">
+      <div style="font-size:13px; line-height:1.8; color:var(--text-mid);">
+        <p>🌱 <strong>처음 식재료</strong>는 반드시 소량(1~2티스푼)부터 시작하세요.</p>
+        <p>⏱️ <strong>3~5일</strong> 동안 같은 재료만 먹이며 반응을 관찰하세요.</p>
+        <p>👀 <strong>관찰 포인트:</strong> 두드러기, 습진 악화, 구토, 설사, 얼굴 붓기</p>
+        <p>🔄 <strong>여러 식재료</strong>를 동시에 도입하면 원인을 찾기 어려워요.</p>
+        <p>💊 심한 반응 시 즉시 병원을 방문하세요.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: 일기 -->
+  <div class="tab-panel" id="panel3">
+    <div class="section-title"><div class="dot"></div> 오늘의 이유식 일기</div>
+    <div class="diary-input-area">
+      <textarea id="diaryInput" placeholder="오늘 어떤 식재료를 먹였나요? 아기 반응은 어땠나요? 😊"></textarea>
+      <div class="diary-meta">
+        <span id="diaryDateLabel">오늘</span>
+        <button class="diary-save-btn" onclick="saveDiary()">저장 💾</button>
+      </div>
+    </div>
+    <div class="diary-entries" id="diaryEntries"></div>
+  </div>
+
+  <!-- TAB 4: 가이드 -->
+  <div class="tab-panel" id="panel4">
+    <div class="section-title"><div class="dot"></div> 이유식 단계별 가이드</div>
+    <div class="phase-info-cards">
+      <div class="phase-info-card early">
+        <div class="phase-info-header" onclick="togglePhase(0)">
+          <div>
+            <div class="phase-title">🌱 초기 이유식</div>
+            <div class="phase-range">생후 176~225일 (약 6~7개월)</div>
+          </div>
+          <span id="phaseArrow0">▼</span>
+        </div>
+        <div class="phase-info-body" id="phaseBody0">
+          <div class="phase-detail-grid">
+            <div class="phase-detail"><div class="pd-label">1회 식사량</div><div class="pd-value">30~50ml (약 2~3스푼)</div></div>
+            <div class="phase-detail"><div class="pd-label">하루 횟수</div><div class="pd-value">1회 → 2회로 늘리기</div></div>
+            <div class="phase-detail"><div class="pd-label">농도</div><div class="pd-value">묽은 미음 (10배죽)</div></div>
+            <div class="phase-detail"><div class="pd-label">모유/분유</div><div class="pd-value">이유식 전 수유 유지</div></div>
+          </div>
+          <div style="margin-top:14px; font-size:13px; font-weight:700; color:var(--text-dark);">✅ 먹일 수 있는 재료</div>
+          <div class="food-list" style="margin-top:8px;">
+            <span class="food-tag" style="background:#FFF3CD; color:#856404;">쌀</span>
+            <span class="food-tag" style="background:#FFF3CD; color:#856404;">찹쌀</span>
+            <span class="food-tag" style="background:#D1FAE5; color:#065F46;">애호박</span>
+            <span class="food-tag" style="background:#D1FAE5; color:#065F46;">당근</span>
+            <span class="food-tag" style="background:#D1FAE5; color:#065F46;">브로콜리</span>
+            <span class="food-tag" style="background:#D1FAE5; color:#065F46;">고구마</span>
+            <span class="food-tag" style="background:#D1FAE5; color:#065F46;">감자</span>
+            <span class="food-tag" style="background:#D1FAE5; color:#065F46;">단호박</span>
+            <span class="food-tag" style="background:#FEE2E2; color:#991B1B;">닭안심</span>
+            <span class="food-tag" style="background:#E0F2FE; color:#0369A1;">사과</span>
+            <span class="food-tag" style="background:#E0F2FE; color:#0369A1;">배</span>
+          </div>
+          <div style="margin-top:12px; font-size:13px; font-weight:700; color:#DC2626;">❌ 금지 식재료</div>
+          <div class="food-list" style="margin-top:8px;">
+            <span class="food-tag" style="background:#FEE2E2; color:#991B1B;">꿀</span>
+            <span class="food-tag" style="background:#FEE2E2; color:#991B1B;">생우유</span>
+            <span class="food-tag" style="background:#FEE2E2; color:#991B1B;">소금·설탕</span>
+            <span class="food-tag" style="background:#FEE2E2; color:#991B1B;">견과류</span>
+            <span class="food-tag" style="background:#FEE2E2; color:#991B1B;">새우·조개</span>
+            <span class="food-tag" style="background:#FEE2E2; color:#991B1B;">달걀 흰자</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase-info-card mid">
+        <div class="phase-info-header" onclick="togglePhase(1)">
+          <div>
+            <div class="phase-title">🌿 중기 이유식</div>
+            <div class="phase-range">생후 226~285일 (약 8~9개월)</div>
+          </div>
+          <span id="phaseArrow1">▼</span>
+        </div>
+        <div class="phase-info-body" id="phaseBody1">
+          <div class="phase-detail-grid">
+            <div class="phase-detail"><div class="pd-label">1회 식사량</div><div class="pd-value">80~120ml</div></div>
+            <div class="phase-detail"><div class="pd-label">하루 횟수</div><div class="pd-value">2회</div></div>
+            <div class="phase-detail"><div class="pd-label">농도</div><div class="pd-value">된죽 (5~7배죽)</div></div>
+            <div class="phase-detail"><div class="pd-label">식감</div><div class="pd-value">으깨지는 정도</div></div>
+          </div>
+          <div style="margin-top:14px; font-size:13px; font-weight:700; color:var(--text-dark);">✅ 추가 가능 재료</div>
+          <div class="food-list" style="margin-top:8px;">
+            <span class="food-tag" style="background:#FEE2E2; color:#991B1B;">소고기</span>
+            <span class="food-tag" style="background:#FEE2E2; color:#991B1B;">달걀 노른자</span>
+            <span class="food-tag" style="background:#D1FAE5; color:#065F46;">시금치</span>
+            <span class="food-tag" style="background:#D1FAE5; color:#065F46;">콩</span>
+            <span class="food-tag" style="background:#D1FAE5; color:#065F46;">완두콩</span>
+            <span class="food-tag" style="background:#FFF3CD; color:#856404;">두부</span>
+            <span class="food-tag" style="background:#FFF3CD; color:#856404;">오트밀</span>
+            <span class="food-tag" style="background:#E0F2FE; color:#0369A1;">복숭아</span>
+            <span class="food-tag" style="background:#E0F2FE; color:#0369A1;">바나나</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase-info-card late">
+        <div class="phase-info-header" onclick="togglePhase(2)">
+          <div>
+            <div class="phase-title">🍃 후기 이유식</div>
+            <div class="phase-range">생후 286~365일 (약 10~12개월)</div>
+          </div>
+          <span id="phaseArrow2">▼</span>
+        </div>
+        <div class="phase-info-body" id="phaseBody2">
+          <div class="phase-detail-grid">
+            <div class="phase-detail"><div class="pd-label">1회 식사량</div><div class="pd-value">120~180ml</div></div>
+            <div class="phase-detail"><div class="pd-label">하루 횟수</div><div class="pd-value">3회</div></div>
+            <div class="phase-detail"><div class="pd-label">농도</div><div class="pd-value">무른밥 (3배죽)</div></div>
+            <div class="phase-detail"><div class="pd-label">식감</div><div class="pd-value">잇몸으로 씹는 정도</div></div>
+          </div>
+          <div style="margin-top:14px; font-size:13px; font-weight:700; color:var(--text-dark);">✅ 추가 가능 재료</div>
+          <div class="food-list" style="margin-top:8px;">
+            <span class="food-tag" style="background:#FEE2E2; color:#991B1B;">생선살</span>
+            <span class="food-tag" style="background:#FEE2E2; color:#991B1B;">돼지고기</span>
+            <span class="food-tag" style="background:#FFF3CD; color:#856404;">달걀 전체</span>
+            <span class="food-tag" style="background:#D1FAE5; color:#065F46;">배추</span>
+            <span class="food-tag" style="background:#D1FAE5; color:#065F46;">파프리카</span>
+            <span class="food-tag" style="background:#E0F2FE; color:#0369A1;">키위</span>
+            <span class="food-tag" style="background:#E0F2FE; color:#0369A1;">딸기</span>
+            <span class="food-tag" style="background:#FFF3CD; color:#856404;">치즈 (무염)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FAB -->
+<button class="fab" onclick="openAddModal()" id="fab" style="display:none;">+</button>
+
+<!-- MODAL: 알러지 업데이트 -->
+<div class="modal-overlay" id="allergyModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🔬 알러지 테스트 기록 <span class="modal-close" onclick="closeModal('allergyModal')">×</span></div>
+    <div id="modalFoodName" style="font-size:16px; font-weight:700; margin-bottom:16px;"></div>
+    <div class="form-group">
+      <label class="form-label">테스트 날짜 (아기 일령)</label>
+      <input class="form-input" id="allergyTestDay" type="number" placeholder="예: 176">
+    </div>
+    <div class="form-group">
+      <label class="form-label">테스트 결과</label>
+      <div class="reaction-btns">
+        <button class="reaction-btn" id="btnSafe" onclick="selectReaction('safe')">✅ 이상없음</button>
+        <button class="reaction-btn" id="btnReaction" onclick="selectReaction('reaction')">⚠️ 반응있음</button>
+      </div>
+    </div>
+    <div class="form-group" id="reactionDetail" style="display:none;">
+      <label class="form-label">반응 증상 (선택)</label>
+      <input class="form-input" id="allergySymptom" placeholder="예: 볼이 빨개짐, 두드러기 등">
+    </div>
+    <div class="form-group">
+      <label class="form-label">메모</label>
+      <textarea class="form-textarea" id="allergyNote" placeholder="테스트 당시 상황이나 특이사항"></textarea>
+    </div>
+    <button class="btn-primary" onclick="saveAllergyTest()">저장하기</button>
+  </div>
+</div>
+
+<!-- MODAL: 일령 변경 -->
+<div class="modal-overlay" id="dayModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⚙️ 설정 <span class="modal-close" onclick="closeModal('dayModal')">×</span></div>
+    <div class="form-group">
+      <label class="form-label">아기 이름</label>
+      <input class="form-input" id="settingName" placeholder="아기 이름">
+    </div>
+    <div class="form-group">
+      <label class="form-label">현재 아기 일령</label>
+      <input class="form-input" id="settingCurrentDay" type="number">
+    </div>
+    <div class="form-group">
+      <label class="form-label">이유식 시작 일령</label>
+      <input class="form-input" id="settingStartDay" type="number">
+    </div>
+    <button class="btn-primary" onclick="updateSettings()">업데이트</button>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let state = {
+  babyName: '',
+  currentDay: 146,
+  weaningStartDay: 176,
+  allergyData: {},
+  diaryEntries: [],
+  checkedItems: {},
+  weekOffset: 0
+};
+
+const ALLERGY_FOODS = [
+  { id: 'egg', emoji: '🥚', name: '달걀', cat: '단백질', phase: 'mid' },
+  { id: 'milk', emoji: '🥛', name: '우유/유제품', cat: '단백질', phase: 'late' },
+  { id: 'wheat', emoji: '🌾', name: '밀 (글루텐)', cat: '곡물', phase: 'mid' },
+  { id: 'peanut', emoji: '🥜', name: '땅콩', cat: '견과류', phase: 'late' },
+  { id: 'soy', emoji: '🫘', name: '콩/두부', cat: '단백질', phase: 'mid' },
+  { id: 'fish', emoji: '🐟', name: '생선 (흰살)', cat: '단백질', phase: 'late' },
+  { id: 'shrimp', emoji: '🦐', name: '새우/조개', cat: '해산물', phase: 'late' },
+  { id: 'sesame', emoji: '🌿', name: '참깨', cat: '기타', phase: 'late' },
+  { id: 'chicken', emoji: '🍗', name: '닭고기', cat: '단백질', phase: 'early' },
+  { id: 'beef', emoji: '🥩', name: '소고기', cat: '단백질', phase: 'mid' },
+  { id: 'apple', emoji: '🍎', name: '사과', cat: '과일', phase: 'early' },
+  { id: 'peach', emoji: '🍑', name: '복숭아', cat: '과일', phase: 'mid' },
+];
+
+// Weekly meal plans - indexed by offset from start
+const MEAL_PLANS = {
+  0: { // week 1
+    label: '1주: 쌀미음 도입',
+    days: ['쌀미음','쌀미음','쌀미음','쌀미음','쌀미음','쌀미음','쌀미음'],
+    intro: ['쌀'],
+    notes: '쌀미음만 5~7일간 먹여 소화 적응 확인'
+  },
+  1: { label: '2주: 채소 도입 시작', days: ['쌀미음','쌀+애호박','쌀+애호박','쌀+당근','쌀+당근','쌀+당근','쌀+당근'], intro: ['애호박','당근'], notes: '채소는 하나씩 3일 이상 테스트' },
+  2: { label: '3주: 고구마·단호박', days: ['쌀+고구마','쌀+고구마','쌀+단호박','쌀+단호박','쌀+단호박','쌀+감자','쌀+감자'], intro: ['고구마','단호박','감자'], notes: '단맛 채소 도입, 변 상태 관찰' },
+  3: { label: '4주: 브로콜리·단백질 시작', days: ['쌀+브로콜리','쌀+브로콜리','쌀+브로콜리','쌀+닭안심','쌀+닭안심','쌀+닭안심','쌀+닭안심'], intro: ['브로콜리','닭안심'], notes: '닭안심은 초기 단백질 도입, 소량부터' },
+  4: { label: '5주: 과일·복합 미음', days: ['쌀+사과','쌀+사과','당근+닭미음','당근+닭미음','쌀+배','쌀+배','브로콜리+닭미음'], intro: ['사과','배'], notes: '과일 첨가 미음, 식이섬유 주의' },
+  5: { label: '6주: 중기 전환 준비', days: ['쌀+고구마+닭','쌀+애호박+닭','쌀+당근+닭','된죽 시도','된죽+애호박','된죽+당근','된죽+닭안심'], intro: ['된죽 전환'], notes: '농도를 서서히 진하게 조정' },
+  // MID
+  6: { label: '7주(중기): 소고기 도입', days: ['쌀+소고기','쌀+소고기','쌀+소고기','쌀+두부','쌀+두부','쌀+시금치','쌀+시금치'], intro: ['소고기','두부','시금치'], notes: '소고기는 중기 필수 단백질! 꼭 도입하세요', phase:'mid' },
+  7: { label: '8주(중기): 달걀 노른자 도입', days: ['쌀+달걀노른자','쌀+달걀노른자','쌀+달걀노른자','쌀+소고기+당근','쌀+소고기+애호박','쌀+두부+브로콜리','쌀+소고기+시금치'], intro: ['달걀 노른자'], notes: '달걀 노른자 알러지 테스트 중요!', phase:'mid' },
+  8: { label: '9주(중기): 식사 2회로 증가', days: ['쌀+소고기/쌀+애호박','쌀+소고기/쌀+당근','쌀+닭+브로콜리/쌀+고구마','쌀+소고기/쌀+두부','쌀+닭+시금치/쌀+단호박','쌀+소고기/쌀+브로콜리','쌀+닭/쌀+감자+당근'], intro: ['식사2회 정착'], notes: '아침/저녁 2회로 정착, 수유 간격 조정', phase:'mid' },
+};
+
+let currentAllergyFood = null;
+let selectedReaction = null;
+
+function saveState() {
+  localStorage.setItem('weaningApp_v2', JSON.stringify(state));
+}
+
+function loadState() {
+  const saved = localStorage.getItem('weaningApp_v2');
+  if (saved) { state = JSON.parse(saved); return true; }
+  return false;
+}
+
+function getPhase(day) {
+  const d = day - state.weaningStartDay;
+  if (d < 0) return 'before';
+  if (d < 50) return 'early';
+  if (d < 110) return 'mid';
+  if (d < 190) return 'late';
+  return 'done';
+}
+
+function initApp() {
+  const name = document.getElementById('introBabyName').value.trim();
+  const cur = parseInt(document.getElementById('introDayNum').value) || 146;
+  const start = parseInt(document.getElementById('introStartDay').value) || 176;
+  state.babyName = name;
+  state.currentDay = cur;
+  state.weaningStartDay = start;
+  saveState();
+  document.getElementById('introOverlay').classList.add('hidden');
+  setTimeout(() => { document.getElementById('introOverlay').style.display = 'none'; }, 500);
+  renderAll();
+}
+
+function updateSettings() {
+  state.babyName = document.getElementById('settingName').value.trim();
+  state.currentDay = parseInt(document.getElementById('settingCurrentDay').value) || state.currentDay;
+  state.weaningStartDay = parseInt(document.getElementById('settingStartDay').value) || state.weaningStartDay;
+  saveState();
+  closeModal('dayModal');
+  renderAll();
+}
+
+function openDayModal() {
+  document.getElementById('settingName').value = state.babyName;
+  document.getElementById('settingCurrentDay').value = state.currentDay;
+  document.getElementById('settingStartDay').value = state.weaningStartDay;
+  document.getElementById('dayModal').classList.add('open');
+}
+
+function renderAll() {
+  renderHeader();
+  renderToday();
+  renderSchedule();
+  renderAllergy();
+  renderDiary();
+  renderStats();
+}
+
+function renderHeader() {
+  const name = state.babyName ? `${state.babyName} 이유식 플래너` : '🥣 이유식 플래너';
+  document.getElementById('headerTitle').textContent = name;
+  const phase = getPhase(state.currentDay);
+  const remaining = state.weaningStartDay - state.currentDay;
+
+  if (phase === 'before') {
+    document.getElementById('currentDayBadge').textContent = `D-${remaining}`;
+    document.getElementById('progressLabel').textContent = `이유식 시작까지 ${remaining}일`;
+    document.getElementById('progressFill').style.width = Math.min(100, (state.currentDay / state.weaningStartDay * 100)).toFixed(1) + '%';
+    document.getElementById('progressPct').textContent = `D-${remaining}`;
+  } else {
+    const elapsed = state.currentDay - state.weaningStartDay;
+    document.getElementById('currentDayBadge').textContent = `이유식 ${elapsed+1}일`;
+    const totalDays = 190;
+    const pct = Math.min(100, Math.round(elapsed / totalDays * 100));
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPct').textContent = pct + '%';
+    const labels = { early: '🌱 초기 이유식 진행중', mid: '🌿 중기 이유식 진행중', late: '🍃 후기 이유식 진행중', done: '🎉 이유식 완료!' };
+    document.getElementById('progressLabel').textContent = labels[phase] || '이유식 진행중';
+  }
+
+  // phase chips
+  const phases = [
+    [0, state.weaningStartDay, state.weaningStartDay + 49, 'early'],
+    [1, state.weaningStartDay + 50, state.weaningStartDay + 109, 'mid'],
+    [2, state.weaningStartDay + 110, state.weaningStartDay + 189, 'late'],
+  ];
+  phases.forEach(([i, s, e, p]) => {
+    const chip = document.getElementById('chip' + i);
+    const cur = getPhase(state.currentDay);
+    const phaseOrder = ['before','early','mid','late','done'];
+    const curIdx = phaseOrder.indexOf(cur);
+    const phaseIdx = phaseOrder.indexOf(p);
+    chip.classList.remove('active','done');
+    if (cur === p) chip.classList.add('active');
+    else if (curIdx > phaseIdx) chip.classList.add('done');
+  });
+}
+
+function renderToday() {
+  const phase = getPhase(state.currentDay);
+  document.getElementById('todayDateLabel').textContent = `생후 ${state.currentDay}일째`;
+  const name = state.babyName || '아기';
+
+  if (phase === 'before') {
+    const remaining = state.weaningStartDay - state.currentDay;
+    document.getElementById('todayDayLabel').textContent = `이유식 시작까지 ${remaining}일 남았어요 🌸`;
+    document.getElementById('preStartMsg').innerHTML = `
+      <strong>${name}</strong>가 이유식을 시작할 준비를 하고 있어요!<br>
+      ✅ 목 가누기 가능한지 확인하세요<br>
+      ✅ 음식에 관심을 보이는지 관찰하세요<br>
+      ✅ 이유식 도구(죽솥, 이유식 용기 등)를 준비하세요<br>
+      ✅ 소아과 상담을 받아보세요
+    `;
+    document.getElementById('todayMealGrid').style.display = 'none';
+  } else {
+    const wDay = state.currentDay - state.weaningStartDay + 1;
+    document.getElementById('todayDayLabel').textContent = `이유식 ${wDay}일째 🥣`;
+    document.getElementById('preStartMsg').textContent = '';
+    document.getElementById('todayMealGrid').style.display = 'grid';
+    renderTodayMeals(phase, wDay);
+  }
+
+  renderChecklist(phase);
+
+  // alert
+  const alertEl = document.getElementById('alertBanner');
+  if (phase === 'before' && state.currentDay >= state.weaningStartDay - 7) {
+    alertEl.innerHTML = `<div class="alert-banner"><div class="alert-icon">🔔</div><div><div class="alert-title">이유식 시작 1주일 전!</div><div class="alert-text">이유식 도구를 준비하고 소아과에서 시작 시기를 확인해보세요.</div></div></div>`;
+  } else {
+    alertEl.innerHTML = '';
+  }
+}
+
+function renderTodayMeals(phase, wDay) {
+  const meals = { early: ['10:00 첫끼','—','—'], mid: ['10:00 아침','18:00 저녁','—'], late: ['8:00 아침','12:00 점심','18:00 저녁'] };
+  const mealNames = { early: ['쌀미음/채소미음','—','—'], mid: ['쌀죽+채소','쌀죽+단백질','—'], late: ['무른밥+반찬','무른밥+반찬','무른밥+반찬'] };
+  const grid = document.getElementById('todayMealGrid');
+  const times = meals[phase] || meals.early;
+  const names = mealNames[phase] || mealNames.early;
+  grid.innerHTML = times.map((t, i) => {
+    const key = `meal_${state.currentDay}_${i}`;
+    const checked = state.checkedItems[key];
+    return `<div class="today-meal">
+      <div class="meal-time">${t}</div>
+      <div class="meal-name">${names[i]}</div>
+      <div class="meal-check" onclick="toggleCheck('${key}')">${checked ? '✅' : '⬜'}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCheck(key) {
+  state.checkedItems[key] = !state.checkedItems[key];
+  saveState();
+  renderAll();
+}
+
+function renderChecklist(phase) {
+  const lists = {
+    before: [
+      { key: 'cl_spoon', text: '이유식 숟가락 준비', sub: '실리콘 재질 추천' },
+      { key: 'cl_bowl', text: '이유식 용기 및 냉동 트레이 준비', sub: '큐브 트레이 추천' },
+      { key: 'cl_blender', text: '믹서/블렌더 준비', sub: '핸드블렌더 편리' },
+      { key: 'cl_bib', text: '실리콘 턱받이 준비', sub: '' },
+      { key: 'cl_allergy_plan', text: '알러지 식품 도입 순서 계획하기', sub: '' },
+    ],
+    early: [
+      { key: 'cl_rice', text: '쌀미음 5일 이상 먹이기', sub: '소화 적응 확인' },
+      { key: 'cl_veg1', text: '첫 채소(애호박/당근) 알러지 체크', sub: '3일 이상 단독 제공' },
+      { key: 'cl_chicken', text: '닭안심 도입하기', sub: '초기 단백질 공급' },
+      { key: 'cl_1meal', text: '하루 1회 규칙적인 이유식 시간 정착', sub: '' },
+    ],
+    mid: [
+      { key: 'cl_beef', text: '소고기 꼭 도입하기', sub: '철분 공급 필수' },
+      { key: 'cl_egg', text: '달걀 노른자 알러지 테스트', sub: '황달 주의' },
+      { key: 'cl_2meal', text: '하루 2회 식사로 늘리기', sub: '아침/저녁' },
+      { key: 'cl_texture', text: '농도를 점차 된죽으로 조정', sub: '5~7배죽' },
+    ],
+    late: [
+      { key: 'cl_3meal', text: '하루 3회 식사 정착', sub: '아침/점심/저녁' },
+      { key: 'cl_fish', text: '흰살 생선 도입', sub: '가시 없이 완전 제거' },
+      { key: 'cl_selfeat', text: '자기주도 이유식(BLW) 시도', sub: '손가락 크기 식품 제공' },
+      { key: 'cl_cup', text: '컵으로 물 마시기 연습', sub: '트레이닝 컵 사용' },
+    ],
+  };
+  const items = lists[phase] || lists.before;
+  const el = document.getElementById('dailyChecklist');
+  el.innerHTML = items.map(item => {
+    const checked = state.checkedItems[item.key];
+    return `<div class="check-item ${checked ? 'checked' : ''}" onclick="toggleCheck('${item.key}')">
+      <div class="check-box">${checked ? '✓' : ''}</div>
+      <div><div class="check-text">${item.text}</div><div class="check-sub">${item.sub}</div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderStats() {
+  const phase = getPhase(state.currentDay);
+  const remaining = state.weaningStartDay - state.currentDay;
+  const el0 = document.getElementById('statD');
+  if (phase === 'before') {
+    el0.textContent = remaining + '일';
+    document.querySelector('#statD + .stat-label').textContent = '이유식 시작까지';
+  } else {
+    el0.textContent = (state.currentDay - state.weaningStartDay + 1) + '일';
+    document.querySelector('#statD + .stat-label').textContent = '이유식 진행일';
+  }
+  const safe = Object.values(state.allergyData).filter(a => a.result === 'safe').length;
+  const reaction = Object.values(state.allergyData).filter(a => a.result === 'reaction').length;
+  document.getElementById('statAllergy').textContent = safe + reaction;
+  document.getElementById('statDiary').textContent = state.diaryEntries.length;
+}
+
+// ===== SCHEDULE TABLE =====
+function renderSchedule() {
+  const phase = getPhase(state.currentDay);
+  const wStart = state.weaningStartDay;
+
+  // Calculate which week we're in, apply offset
+  let baseWeek = 0;
+  if (phase !== 'before') {
+    const elapsed = state.currentDay - wStart;
+    baseWeek = Math.floor(elapsed / 7);
+  }
+  const weekIdx = Math.max(0, baseWeek + state.weekOffset);
+  const plan = MEAL_PLANS[weekIdx] || MEAL_PLANS[Object.keys(MEAL_PLANS).length - 1];
+
+  const startDay = wStart + weekIdx * 7;
+  const days = ['월','화','수','목','금','토','일'];
+
+  document.getElementById('weekLabel').textContent = `${plan.label} (${startDay}~${startDay+6}일)`;
+
+  // head
+  const headRow = days.map((d, i) => {
+    const dayNum = startDay + i;
+    const isToday = dayNum === state.currentDay;
+    return `<th class="${isToday ? 'today-col' : ''}">${d}<br><span style="font-size:10px;font-weight:400;">${dayNum}일</span></th>`;
+  }).join('');
+  document.getElementById('tableHead').innerHTML = `<tr><th style="text-align:left;padding-left:8px;">시간</th>${headRow}</tr>`;
+
+  // meals per phase
+  const phaseAtWeek = getPhase(startDay);
+  const mealTimes = phaseAtWeek === 'late' ? ['아침','점심','저녁'] : phaseAtWeek === 'mid' ? ['아침','저녁'] : ['아침'];
+
+  let bodyHTML = mealTimes.map((t, mi) => {
+    const cols = days.map((d, di) => {
+      const mealText = plan.days[di] || '쌀미음';
+      const parts = mealText.split('/');
+      const part = parts[mi] || parts[0];
+      const tag = getCellTag(part);
+      return `<td class="meal-cell">${tag}</td>`;
+    }).join('');
+    return `<tr><td class="row-label">${t}</td>${cols}</tr>`;
+  }).join('');
+
+  document.getElementById('tableBody').innerHTML = bodyHTML;
+
+  // ingredients
+  const ing = document.getElementById('weekIngredients');
+  ing.innerHTML = (plan.intro || []).map(f => `<span class="food-tag" style="background:#FFF3CD;color:#856404;">🌱 ${f}</span>`).join('');
+  if (plan.notes) {
+    ing.innerHTML += `<div style="width:100%;margin-top:8px;font-size:12px;color:var(--text-mid);">💡 ${plan.notes}</div>`;
+  }
+}
+
+function getCellTag(text) {
+  if (!text || text === '—') return '<span style="color:#ccc;">—</span>';
+  const t = text.trim();
+  const lower = t.toLowerCase();
+  let cls = 'intro';
+  if (lower.includes('쌀') || lower.includes('죽') || lower.includes('밥')) cls = 'grain';
+  else if (['애호박','당근','브로콜리','고구마','감자','단호박','시금치','두부','콩'].some(v => t.includes(v))) cls = 'veg';
+  else if (['닭','소고기','달걀','생선','돼지'].some(v => t.includes(v))) cls = 'protein';
+  else if (['사과','배','복숭아','바나나'].some(v => t.includes(v))) cls = 'fruit';
+  return `<span class="meal-tag ${cls}">${t}</span>`;
+}
+
+function changeWeek(dir) {
+  state.weekOffset += dir;
+  if (state.weekOffset < -10) state.weekOffset = -10;
+  if (state.weekOffset > 20) state.weekOffset = 20;
+  saveState();
+  renderSchedule();
+}
+
+// ===== ALLERGY =====
+function renderAllergy() {
+  const grid = document.getElementById('allergyGrid');
+  grid.innerHTML = ALLERGY_FOODS.map(food => {
+    const data = state.allergyData[food.id];
+    let statusClass = 'pending', statusText = '미테스트';
+    if (data && data.result === 'safe') { statusClass = 'tested-safe'; statusText = '이상없음'; }
+    if (data && data.result === 'reaction') { statusClass = 'tested-reaction'; statusText = '⚠️반응'; }
+    const testDate = data ? `${data.day}일령 테스트` : '';
+    return `<div class="allergy-item ${statusClass}" onclick="openAllergyModal('${food.id}')">
+      <span class="status-badge">${statusText}</span>
+      <div class="food-emoji">${food.emoji}</div>
+      <div class="food-name">${food.name}</div>
+      <div class="food-cat">${food.cat}</div>
+      ${testDate ? `<div class="test-date">${testDate}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  const safe = Object.values(state.allergyData).filter(a => a.result === 'safe').length;
+  const reaction = Object.values(state.allergyData).filter(a => a.result === 'reaction').length;
+  document.getElementById('pendingCount').textContent = ALLERGY_FOODS.length - safe - reaction;
+  document.getElementById('safeCount').textContent = safe;
+  document.getElementById('reactionCount').textContent = reaction;
+}
+
+function openAllergyModal(foodId) {
+  currentAllergyFood = foodId;
+  selectedReaction = null;
+  const food = ALLERGY_FOODS.find(f => f.id === foodId);
+  const data = state.allergyData[foodId];
+  document.getElementById('modalFoodName').textContent = food.emoji + ' ' + food.name;
+  document.getElementById('allergyTestDay').value = data?.day || state.currentDay;
+  document.getElementById('allergyNote').value = data?.note || '';
+  document.getElementById('allergySymptom').value = data?.symptom || '';
+  document.getElementById('reactionDetail').style.display = 'none';
+  document.getElementById('btnSafe').className = 'reaction-btn' + (data?.result === 'safe' ? ' selected-safe' : '');
+  document.getElementById('btnReaction').className = 'reaction-btn' + (data?.result === 'reaction' ? ' selected-reaction' : '');
+  if (data?.result) { selectedReaction = data.result; if (data.result === 'reaction') document.getElementById('reactionDetail').style.display = 'block'; }
+  document.getElementById('allergyModal').classList.add('open');
+}
+
+function selectReaction(r) {
+  selectedReaction = r;
+  document.getElementById('btnSafe').className = 'reaction-btn' + (r === 'safe' ? ' selected-safe' : '');
+  document.getElementById('btnReaction').className = 'reaction-btn' + (r === 'reaction' ? ' selected-reaction' : '');
+  document.getElementById('reactionDetail').style.display = r === 'reaction' ? 'block' : 'none';
+}
+
+function saveAllergyTest() {
+  if (!currentAllergyFood || !selectedReaction) { alert('결과를 선택해주세요!'); return; }
+  state.allergyData[currentAllergyFood] = {
+    result: selectedReaction,
+    day: parseInt(document.getElementById('allergyTestDay').value) || state.currentDay,
+    note: document.getElementById('allergyNote').value,
+    symptom: document.getElementById('allergySymptom').value,
+  };
+  saveState();
+  closeModal('allergyModal');
+  renderAllergy();
+  renderStats();
+}
+
+// ===== DIARY =====
+function renderDiary() {
+  const now = new Date();
+  document.getElementById('diaryDateLabel').textContent = `생후 ${state.currentDay}일째`;
+  const entries = document.getElementById('diaryEntries');
+  if (state.diaryEntries.length === 0) {
+    entries.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-light);font-size:13px;">아직 기록이 없어요. 오늘의 이유식을 기록해보세요! 📝</div>`;
+    return;
+  }
+  entries.innerHTML = state.diaryEntries.slice().reverse().map(e => `
+    <div class="diary-entry">
+      <div class="entry-date"><span class="entry-day">생후 ${e.day}일째</span> · ${e.date}</div>
+      <div class="entry-text">${e.text.replace(/\n/g, '<br>')}</div>
+    </div>
+  `).join('');
+}
+
+function saveDiary() {
+  const text = document.getElementById('diaryInput').value.trim();
+  if (!text) return;
+  const now = new Date();
+  state.diaryEntries.push({
+    day: state.currentDay,
+    date: now.toLocaleDateString('ko-KR'),
+    text,
+  });
+  document.getElementById('diaryInput').value = '';
+  saveState();
+  renderDiary();
+  renderStats();
+}
+
+// ===== PHASE GUIDE =====
+function togglePhase(i) {
+  const body = document.getElementById('phaseBody' + i);
+  const arrow = document.getElementById('phaseArrow' + i);
+  body.classList.toggle('open');
+  arrow.textContent = body.classList.contains('open') ? '▲' : '▼';
+}
+
+// ===== TABS =====
+function switchTab(i) {
+  document.querySelectorAll('.tab-panel').forEach((p, idx) => p.classList.toggle('active', idx === i));
+  document.querySelectorAll('.nav-tab').forEach((t, idx) => t.classList.toggle('active', idx === i));
+  document.getElementById('fab').style.display = i === 3 ? 'flex' : 'none';
+}
+
+function openAddModal() {
+  document.getElementById('diaryInput').focus();
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+// ===== MODAL =====
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ===== BOOT =====
+window.addEventListener('DOMContentLoaded', () => {
+  if (loadState() && state.babyName !== undefined) {
+    document.getElementById('introOverlay').classList.add('hidden');
+    setTimeout(() => { document.getElementById('introOverlay').style.display = 'none'; }, 100);
+    renderAll();
+  } else {
+    document.getElementById('introOverlay').style.display = 'flex';
+  }
+});
+</script>
+</body>
+</html>
